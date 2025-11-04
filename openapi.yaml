@@ -1,0 +1,98 @@
+openapi: 3.0.3
+info:
+  title: Query Autocomplete API
+  description: Provides query suggestions with optional category filters
+  version: 0.1.0
+
+servers:
+  - url: https://api.example.com/v1
+    description: Production server
+
+paths:
+  /autocomplete:
+    get:
+      summary: Get query autocomplete suggestions
+      description: Returns a list of query suggestions based on user input. The first result may include category filters when relevant.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: The partial query string to autocomplete
+          schema:
+            type: string
+            example: "costume"
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of suggestions to return
+          schema:
+            type: integer
+            default: 7
+            example: 10
+      responses:
+        '200':
+          description: Successful response with query suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Suggestion'
+              examples:
+                withCategories:
+                  summary: Response with category filters
+                  value:
+                    - qs: "costume"
+                      cats:
+                        - id: 1145
+                          name: "Clothing, Shoes & Accessories"
+                        - id: 220
+                          name: "Toys"
+                    - qs: "superhero costumes"
+                    - qs: "costumes for kids"
+                withoutCategories:
+                  summary: Response without categories
+                  value:
+                    - qs: "costume"
+                    - qs: "batman costume"
+                    - qs: "costco hot dog"
+        '400':
+          description: Bad request - missing or invalid query parameter
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    Suggestion:
+      type: object
+      required:
+        - qs
+      properties:
+        qs:
+          type: string
+          description: The query suggestion
+          example: "costume"
+        cats:
+          type: array
+          description: Optional category filters (0-2 categories). Typically only present on the first suggestion.
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/Category'
+    
+    Category:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          oneOf:
+            - type: integer
+            - type: string
+          description: Unique identifier for the category
+          example: 1145
+        name:
+          type: string
+          description: Display name of the category
+          example: "Clothing, Shoes & Accessories"
+
