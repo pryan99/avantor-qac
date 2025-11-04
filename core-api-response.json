@@ -1,0 +1,15 @@
+[
+  {
+    "qs": "costume",
+    "cats": [
+      {"id": 11450, "name": "Clothing, Shoes & Accessories"},
+      {"id": 220, "name": "Toys"}
+    ]
+  },
+  {"qs": "costume for dogs"},
+  {"qs": "costumes for boys"},
+  {"qs": "costumes for girls"},
+  {"qs": "costume adult"},
+  {"qs": "costumes kids"},
+  {"qs": "costume toddler"}
+]
