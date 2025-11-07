@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  solr:
+    image: solr:9.9  # Match the Dockerfile version
+    container_name: solr-autocomplete
+    ports:
+      - "8984:8983"
+    volumes:
+      # Development: Override image configs with local files for easy editing
+      - ./configs/queries:/opt/solr/server/solr/configsets/queries
+      # Persistent data (external to image)
+      - ./solr-data:/var/solr
+    environment:
+      - SOLR_HEAP=2g
+    command: solr-foreground

@@ -1,0 +1,13 @@
+# Solr data (too large for git)
+solr-docker/solr-data/
+
+#excel query file
+queries.xlsx
+
+# Temp files
+queries_clean.csv
+queries_with_id.csv
+*.tmp
+
+# Mac files
+.DS_Store
