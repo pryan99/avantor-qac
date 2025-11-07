@@ -1,0 +1,110 @@
+You are tasked with building a Solr autocomplete demonstration application. Please carefully read the specification document and implement the solution according to its requirements.
+Your Approach Should Be:
+
+Start Simple: Begin with the basic HTML structure and search input, then progressively add functionality
+Test Frequently: Verify each component works before moving to the next
+Keep Code Clean: Write readable, well-commented code that others can understand
+Follow the Spec: Adhere closely to the technical specification provided
+
+Implementation Order:
+
+Project Setup
+
+Initialize Vite project with vanilla JavaScript template
+Configure the Solr proxy in vite.config.js
+Create the basic file structure
+
+
+Core HTML/CSS
+
+Build the search input interface
+Style the dropdown container
+Add basic hover and focus states
+
+
+Solr Integration
+
+Implement the fetch logic to query Solr
+Add error handling for network issues
+Verify you're getting responses from Solr
+
+
+Autocomplete Logic
+
+Add debouncing functionality (50ms)
+Implement the 2-character minimum
+Parse and process Solr responses
+
+
+Dropdown Rendering
+
+Display suggestions in dropdown
+Add text highlighting for untyped portions
+Implement hover effects
+
+
+Interaction Handling
+
+Add click handlers for selection
+Implement keyboard navigation (arrows + enter)
+Add the external window opening logic
+
+
+Polish and Testing
+
+Test all edge cases
+Ensure smooth performance
+Add any missing error handling
+
+
+
+Key Technical Points:
+
+Use modern JavaScript (ES6+) but keep it simple - no need for complex patterns
+The Solr endpoint is /solr/queries/select (proxied through Vite)
+Highlighting should bold the untyped portion - be careful with the logic here as matches can occur mid-word
+The external window should be named 'avantorSERP' to enable reuse
+Make configuration easy - put all tuneable parameters at the top of your main.js file
+
+Code Quality Expectations:
+javascript// GOOD: Clear, configurable, commented
+const CONFIG = {
+  MIN_CHARS: 2,  // Easily tunable
+  DEBOUNCE_MS: 50
+};
+
+// Function names should be descriptive
+function highlightUnmatchedText(suggestion, userInput) {
+  // Clear comment explaining the logic
+  // ...
+}
+Testing Your Implementation:
+Before considering the task complete, verify:
+
+Autocomplete triggers correctly after 2 characters
+Debouncing prevents excessive API calls
+Highlighting works for various match positions
+The external window opens and reuses properly
+Error states are handled gracefully
+The UI feels responsive and professional
+
+What Not to Do:
+
+Don't over-engineer - this is a demo, not production code
+Don't add features not in the spec
+Don't use external libraries besides what Vite provides
+Don't spend time on mobile responsiveness
+Don't implement fuzzy matching yet (just prefix matching)
+
+Expected Deliverable:
+A working autocomplete demo that:
+
+Runs locally with npm run dev
+Connects to Solr on localhost:8984
+Provides smooth typeahead suggestions
+Opens results in the Avantor SERP
+Can be demonstrated to stakeholders immediately
+
+Remember: The goal is a clean, working demonstration of autocomplete functionality that showcases the value of the search optimization work. Keep it simple, make it work well, and ensure it looks professional.
+
+Now, please ask any questions you have before proceeding with implementing the solution based on the attached specification document. Start with the project setup and work through each component methodically. Again, ask for clarification if any requirement seems ambiguous.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solr Autocomplete Demo</title>
+  </head>
+  <body>
+    <div id="app">
+      <div class="container">
+        <h1>Solr Autocomplete Demo</h1>
+        <p class="subtitle">Start typing to see search suggestions (minimum 2 characters)</p>
+
+        <div class="search-wrapper">
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Search for products..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="dropdown" class="dropdown hidden"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
