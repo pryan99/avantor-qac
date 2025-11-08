@@ -1,0 +1,21 @@
+id,query,cat1_s,cat1_url_s,cat1_label_s,cat2_s,cat2_url_s,cat2_label_s
+acetone,acetone,718910:Acetonitrile:340,acetone?query=acetone:relevance:category:718910,Acetonitrile,720607:Acetone:281,acetone?query=acetone:relevance:category:720607,Acetone
+nitrile gloves,nitrile gloves,821290:Glove Boxes and Glove Bags:407,nitrile gloves?query=nitrile gloves:relevance:category:821290,Glove Boxes and Glove Bags,14433167:Gloves:384,nitrile gloves?query=nitrile gloves:relevance:category:14433167,Gloves
+gloves,gloves,821290:Glove Boxes and Glove Bags:407,gloves?query=gloves:relevance:category:821290,Glove Boxes and Glove Bags,14433167:Gloves:384,gloves?query=gloves:relevance:category:14433167,Gloves
+beakers,beakers,542760:Beakers:583,beakers?query=beakers:relevance:category:542760,Beakers,589851:Glassware Washing Machines:40,,Glassware Washing Machines
+pipette,pipette,8287316:Pipette Tips:6785,pipette?query=pipette:relevance:category:8287316,Pipette Tips,593579:Micropipettes:734,,Micropipettes
+ethanol,ethanol,6061012:Ethanol:286,ethanol?query=ethanol:relevance:category:6061012,Ethanol,555069:Membrane Filters:32,,Membrane Filters
+parafilm,parafilm,569537:General Purpose Sealing Films:130,parafilm?query=parafilm:relevance:category:569537,General Purpose Sealing Films,35750363:Sealing Film Dispensers:34,,Sealing Film Dispensers
+water bath,water bath,599057:Ultrasonic Baths:868,water bath?query=water bath:relevance:category:599057,Ultrasonic Baths,600621:Pure and Ultra Pure Water Systems:644,water bath?query=water bath:relevance:category:600621,Pure and Ultra Pure Water Systems
+thermometer,thermometer,10714066:Analogue Thermometers:591,thermometer?query=thermometer:relevance:category:10714066,Analogue Thermometers,561310:Hydrometers:185,,Hydrometers
+acetonitrile,acetonitrile,718910:Acetonitrile:340,acetonitrile?query=acetonitrile:relevance:category:718910,Acetonitrile,8621152:Flash Chromatography Sorbents:30,,Flash Chromatography Sorbents
+beaker,beaker,542760:Beakers:583,beaker?query=beaker:relevance:category:542760,Beakers,589851:Glassware Washing Machines:40,,Glassware Washing Machines
+syringe,syringe,555475:Syringe Filters:1280,syringe?query=syringe:relevance:category:555475,Syringe Filters,2993395:Syringes for Chromatography:1070,syringe?query=syringe:relevance:category:2993395,Syringes for Chromatography
+methanol,methanol,733312:Methanol:266,methanol?query=methanol:relevance:category:733312,Methanol,574548:Transfer Membranes:91,,Transfer Membranes
+pipette tips,pipette tips,8287316:Pipette Tips:6785,pipette tips?query=pipette tips:relevance:category:8287316,Pipette Tips,593579:Micropipettes:734,,Micropipettes
+timer,timer,598770:Digital Timers:108,timer?query=timer:relevance:category:598770,Digital Timers,599057:Ultrasonic Baths:45,,Ultrasonic Baths
+tubing,tubing,578096:Chromatography Tubing:2309,tubing?query=tubing:relevance:category:578096,Chromatography Tubing,38666109:Transfer Tubing:1548,tubing?query=tubing:relevance:category:38666109,Transfer Tubing
+vortex,vortex,596357:Vortex Shakers:222,vortex?query=vortex:relevance:category:596357,Vortex Shakers,587523:Centrifugal Evaporators:27,,Centrifugal Evaporators
+kimwipes,kimwipes,2993596:Wipes for Delicate Tasks:95,kimwipes?query=kimwipes:relevance:category:2993596,Wipes for Delicate Tasks,35420634:Wipe Dispensers:9,,Wipe Dispensers
+autoclave,autoclave,542335:Sterilisation Pouches:1234,autoclave?query=autoclave:relevance:category:542335,Sterilisation Pouches,13463277:Autoclaves (Steam Sterilisers):277,,Autoclaves (Steam Sterilisers)
+sodium hydroxide,sodium hydroxide,8098929:Conductivity Standards:365,sodium hydroxide?query=sodium hydroxide:relevance:category:8098929,Conductivity Standards,733312:Methanol:266,sodium hydroxide?query=sodium hydroxide:relevance:category:733312,Methanol

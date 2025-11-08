@@ -11,7 +11,8 @@ const CONFIG = {
   SOLR_FIELD: 'query_ac',    // Field to query in Solr
   RESPONSE_FIELD: 'query',   // Field containing suggestion text in response
   AVANTOR_SERP: 'https://www.avantorsciences.com/us/en/search/',
-  WINDOW_NAME: 'avantorSERP'
+  WINDOW_NAME: 'avantorSERP',
+  ENABLE_CATEGORIES: true    // Enable category-scoped search refinements
 };
 
 // =============================================================================
@@ -20,6 +21,7 @@ const CONFIG = {
 let debounceTimeout = null;
 let activeIndex = -1;      // Currently selected suggestion via keyboard
 let currentSuggestions = []; // Store current suggestions for keyboard nav
+let currentItems = [];       // Store all dropdown items (suggestions + category lines)
 
 // =============================================================================
 // DOM ELEMENTS
@@ -113,7 +115,7 @@ function highlightSuggestion(suggestion, userInput) {
 /**
  * Fetches autocomplete suggestions from Solr
  * @param {string} query - The search query
- * @returns {Promise<string[]>} Array of suggestions
+ * @returns {Promise<Array>} Array of suggestion objects with text and optional category data
  */
 async function fetchSuggestions(query) {
   try {
@@ -137,8 +139,38 @@ async function fetchSuggestions(query) {
       return data.response.docs
         .map(doc => {
           const field = doc[CONFIG.RESPONSE_FIELD];
-          // Handle array or string field values
-          return Array.isArray(field) ? field[0] : field;
+          const text = Array.isArray(field) ? field[0] : field;
+
+          if (!text) return null;
+
+          const suggestion = { text };
+
+          // Extract category data if feature is enabled
+          if (CONFIG.ENABLE_CATEGORIES) {
+            const categories = [];
+
+            // Check for cat1 data
+            if (doc.cat1_label_s && doc.cat1_url_s) {
+              categories.push({
+                label: Array.isArray(doc.cat1_label_s) ? doc.cat1_label_s[0] : doc.cat1_label_s,
+                url: Array.isArray(doc.cat1_url_s) ? doc.cat1_url_s[0] : doc.cat1_url_s
+              });
+            }
+
+            // Check for cat2 data
+            if (doc.cat2_label_s && doc.cat2_url_s) {
+              categories.push({
+                label: Array.isArray(doc.cat2_label_s) ? doc.cat2_label_s[0] : doc.cat2_label_s,
+                url: Array.isArray(doc.cat2_url_s) ? doc.cat2_url_s[0] : doc.cat2_url_s
+              });
+            }
+
+            if (categories.length > 0) {
+              suggestion.categories = categories;
+            }
+          }
+
+          return suggestion;
         })
         .filter(Boolean); // Remove any null/undefined values
     }
@@ -155,8 +187,34 @@ async function fetchSuggestions(query) {
 // =============================================================================
 
 /**
+ * Reorders suggestions to promote the first result with categories to the top
+ * @param {Array} suggestions - Array of suggestion objects
+ * @returns {Array} Reordered array with first categorized result at position 0
+ */
+function reorderSuggestions(suggestions) {
+  if (!CONFIG.ENABLE_CATEGORIES || suggestions.length === 0) {
+    return suggestions;
+  }
+
+  // Find the first result with categories
+  const firstCategoryIndex = suggestions.findIndex(s => s.categories && s.categories.length > 0);
+
+  // If no categories found, return original order
+  if (firstCategoryIndex === -1 || firstCategoryIndex === 0) {
+    return suggestions;
+  }
+
+  // Move the first categorized result to position 0
+  const reordered = [...suggestions];
+  const [categorizedItem] = reordered.splice(firstCategoryIndex, 1);
+  reordered.unshift(categorizedItem);
+
+  return reordered;
+}
+
+/**
  * Renders suggestions in the dropdown
- * @param {string[]} suggestions - Array of suggestion strings
+ * @param {Array} suggestions - Array of suggestion objects with text and optional categories
  * @param {string} userInput - Current user input for highlighting
  */
 function renderDropdown(suggestions, userInput) {
@@ -166,16 +224,44 @@ function renderDropdown(suggestions, userInput) {
     return;
   }
 
-  currentSuggestions = suggestions;
+  // Reorder suggestions to promote first result with categories
+  const orderedSuggestions = reorderSuggestions(suggestions);
+
+  currentSuggestions = orderedSuggestions;
+  currentItems = [];
   activeIndex = -1;
 
-  dropdown.innerHTML = suggestions
-    .map((suggestion, index) => {
-      const highlighted = highlightSuggestion(suggestion, userInput);
-      return `<div class="suggestion-item" data-index="${index}">${highlighted}</div>`;
-    })
-    .join('');
+  let html = '';
+  let itemIndex = 0;
 
+  orderedSuggestions.forEach((suggestion, suggestionIndex) => {
+    const highlighted = highlightSuggestion(suggestion.text, userInput);
+
+    // Main suggestion item
+    html += `<div class="suggestion-item" data-item-index="${itemIndex}" data-suggestion-index="${suggestionIndex}">${highlighted}</div>`;
+    currentItems.push({
+      type: 'suggestion',
+      suggestionIndex: suggestionIndex,
+      text: suggestion.text
+    });
+    itemIndex++;
+
+    // Add category lines only for the first result (which now has categories at position 0)
+    if (CONFIG.ENABLE_CATEGORIES && suggestionIndex === 0 && suggestion.categories && suggestion.categories.length > 0) {
+      suggestion.categories.forEach((category, catIndex) => {
+        html += `<div class="category-item" data-item-index="${itemIndex}" data-suggestion-index="${suggestionIndex}" data-category-index="${catIndex}">↳ in ${category.label}</div>`;
+        currentItems.push({
+          type: 'category',
+          suggestionIndex: suggestionIndex,
+          categoryIndex: catIndex,
+          url: category.url
+        });
+        itemIndex++;
+      });
+    }
+  });
+
+  dropdown.innerHTML = html;
   dropdown.classList.remove('hidden');
 }
 
@@ -195,6 +281,7 @@ function hideDropdown() {
   dropdown.classList.add('hidden');
   dropdown.innerHTML = '';
   currentSuggestions = [];
+  currentItems = [];
   activeIndex = -1;
 }
 
@@ -203,11 +290,11 @@ function hideDropdown() {
 // =============================================================================
 
 /**
- * Updates the active suggestion based on keyboard navigation
+ * Updates the active item based on keyboard navigation
  * @param {number} newIndex - New active index
  */
 function setActiveIndex(newIndex) {
-  const items = dropdown.querySelectorAll('.suggestion-item');
+  const items = dropdown.querySelectorAll('.suggestion-item, .category-item');
 
   // Remove active class from all items
   items.forEach(item => item.classList.remove('active'));
@@ -229,15 +316,21 @@ function setActiveIndex(newIndex) {
 /**
  * Opens the Avantor SERP in an external window
  * @param {string} searchTerm - The search term to query
+ * @param {string} categoryUrl - Optional category-filtered URL (includes query params)
  */
-function openSearchResults(searchTerm) {
+function openSearchResults(searchTerm, categoryUrl = null) {
   const width = 1188;  // 32% wider than original 900 (1080 + 10%)
   const height = 900;
   const left = window.screen.width - width - 20;
   const top = 100;
 
+  // Use category URL if provided, otherwise use simple search URL
+  const url = categoryUrl
+    ? `${CONFIG.AVANTOR_SERP}${categoryUrl}`
+    : `${CONFIG.AVANTOR_SERP}${encodeURIComponent(searchTerm)}`;
+
   const windowRef = window.open(
-    `${CONFIG.AVANTOR_SERP}${encodeURIComponent(searchTerm)}`,
+    url,
     CONFIG.WINDOW_NAME,
     `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
   );
@@ -250,13 +343,22 @@ function openSearchResults(searchTerm) {
 }
 
 /**
- * Handles selection of a suggestion
+ * Handles selection of a suggestion (main item)
  * @param {string} suggestion - The selected suggestion text
  */
 function selectSuggestion(suggestion) {
   searchInput.value = suggestion;
   hideDropdown();
   openSearchResults(suggestion);
+}
+
+/**
+ * Handles selection of a category (filtered search)
+ * @param {string} categoryUrl - The category-filtered URL with query params
+ */
+function selectCategory(categoryUrl) {
+  hideDropdown();
+  openSearchResults(null, categoryUrl);
 }
 
 // =============================================================================
@@ -304,7 +406,7 @@ function handleKeydown(event) {
   switch (event.key) {
     case 'ArrowDown':
       event.preventDefault();
-      if (activeIndex < currentSuggestions.length - 1) {
+      if (activeIndex < currentItems.length - 1) {
         setActiveIndex(activeIndex + 1);
       }
       break;
@@ -318,8 +420,13 @@ function handleKeydown(event) {
 
     case 'Enter':
       event.preventDefault();
-      if (activeIndex >= 0 && activeIndex < currentSuggestions.length) {
-        selectSuggestion(currentSuggestions[activeIndex]);
+      if (activeIndex >= 0 && activeIndex < currentItems.length) {
+        const item = currentItems[activeIndex];
+        if (item.type === 'suggestion') {
+          selectSuggestion(item.text);
+        } else if (item.type === 'category') {
+          selectCategory(item.url);
+        }
       } else if (searchInput.value.trim()) {
         // If no suggestion selected, use the typed query
         selectSuggestion(searchInput.value.trim());
@@ -333,15 +440,28 @@ function handleKeydown(event) {
 }
 
 /**
- * Handles clicks on suggestion items
+ * Handles clicks on dropdown items (suggestions and categories)
  * @param {MouseEvent} event - The click event
  */
 function handleDropdownClick(event) {
-  const item = event.target.closest('.suggestion-item');
-  if (item) {
-    const index = parseInt(item.dataset.index, 10);
-    if (index >= 0 && index < currentSuggestions.length) {
-      selectSuggestion(currentSuggestions[index]);
+  const suggestionItem = event.target.closest('.suggestion-item');
+  const categoryItem = event.target.closest('.category-item');
+
+  if (suggestionItem) {
+    const itemIndex = parseInt(suggestionItem.dataset.itemIndex, 10);
+    if (itemIndex >= 0 && itemIndex < currentItems.length) {
+      const item = currentItems[itemIndex];
+      if (item.type === 'suggestion') {
+        selectSuggestion(item.text);
+      }
+    }
+  } else if (categoryItem) {
+    const itemIndex = parseInt(categoryItem.dataset.itemIndex, 10);
+    if (itemIndex >= 0 && itemIndex < currentItems.length) {
+      const item = currentItems[itemIndex];
+      if (item.type === 'category') {
+        selectCategory(item.url);
+      }
     }
   }
 }
