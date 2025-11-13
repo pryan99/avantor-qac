@@ -27,7 +27,7 @@ paths:
           description: The partial query string to autocomplete
           schema:
             type: string
-            minLength: 1
+            minLength: 2
             example: "cost"
         - name: limit
           in: query
@@ -36,7 +36,7 @@ paths:
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 20
             default: 7
             example: 10
         - name: country
@@ -85,9 +85,9 @@ paths:
                     qs:
                       - s: "costume"
                         cats:
-                          - id: 1145
+                          - id: "1145"
                             name: "Clothing, Shoes & Accessories"
-                          - id: 220
+                          - id: "220"
                             name: "Toys"
                       - s: "superhero costumes"
                       - s: "costumes for kids"
@@ -99,7 +99,7 @@ paths:
                       - s: "batman costume"
                       - s: "costco hot dog"
         '400':
-          description: Bad request - missing or invalid query parameter
+          description: Bad request - syntax errors, wrong data types, or missing required parameters
           content:
             application/json:
               schema:
@@ -114,13 +114,13 @@ paths:
                       message: "Missing required parameter: 'q'"
                       param: "q"
                       doc_url: "https://docs.example.com/api/errors#parameter_missing"
-                invalidLimit:
-                  summary: Invalid parameter value
+                invalidType:
+                  summary: Invalid parameter type
                   value:
                     error:
                       type: "invalid_request_error"
                       code: "parameter_invalid"
-                      message: "Invalid value for 'limit': must be between 1 and 100"
+                      message: "Invalid value for 'limit': expected integer"
                       param: "limit"
                       doc_url: "https://docs.example.com/api/errors#parameter_invalid"
         '401':
@@ -136,7 +136,7 @@ paths:
                   message: "Invalid API key provided. Check your API key and try again."
                   doc_url: "https://docs.example.com/api/authentication"
         '422':
-          description: Unprocessable Entity - validation errors
+          description: Unprocessable Entity - validation errors (valid format but breaks business rules like out of range values)
           content:
             application/json:
               schema:
@@ -271,11 +271,9 @@ components:
         - name
       properties:
         id:
-          oneOf:
-            - type: integer
-            - type: string
+          type: string
           description: Unique identifier for the category
-          example: 1145
+          example: "1145"
         name:
           type: string
           description: Display name of the category
