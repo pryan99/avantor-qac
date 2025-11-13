@@ -1,0 +1,406 @@
+openapi: 3.0.3
+info:
+  title: Query Autocomplete API (SAP Commerce Cloud)
+  description: |
+    External-facing Query Autocomplete API for SAP Commerce Cloud.
+    Provides query suggestions with optional category filters.
+  version: 0.1.0
+
+servers:
+  - url: https://api.commerce.example.com/v1
+    description: Production server
+
+security:
+  - bearerAuth: []
+
+paths:
+  /autocomplete:
+    get:
+      summary: Query Autocomplete suggestions
+      description: Returns a list of query suggestions based on user input. The first result may include category filters when relevant.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: The partial query string to autocomplete
+          schema:
+            type: string
+            minLength: 1
+            example: "cost"
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of suggestions to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 7
+            example: 10
+        - name: country
+          in: query
+          required: false
+          description: Country code for localized suggestions (ISO 3166-1 alpha-2)
+          schema:
+            type: string
+            pattern: '^[A-Z]{2}$'
+            example: "US"
+        - name: language
+          in: query
+          required: false
+          description: Language code for localized suggestions (ISO 639-1)
+          schema:
+            type: string
+            pattern: '^[a-z]{2}$'
+            example: "en"
+      responses:
+        '200':
+          description: Successful response with query suggestions
+          headers:
+            X-RateLimit-Limit:
+              description: Maximum number of requests per hour
+              schema:
+                type: integer
+                example: 5000
+            X-RateLimit-Remaining:
+              description: Number of requests remaining in current window
+              schema:
+                type: integer
+                example: 4999
+            X-RateLimit-Reset:
+              description: Unix timestamp when rate limit resets
+              schema:
+                type: integer
+                example: 1699564800
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutocompleteResponse'
+              examples:
+                withCategories:
+                  summary: Response with category filters
+                  value:
+                    qs:
+                      - s: "costume"
+                        cats:
+                          - id: 1145
+                            name: "Clothing, Shoes & Accessories"
+                          - id: 220
+                            name: "Toys"
+                      - s: "superhero costumes"
+                      - s: "costumes for kids"
+                withoutCategories:
+                  summary: Response without categories
+                  value:
+                    qs:
+                      - s: "costume"
+                      - s: "batman costume"
+                      - s: "costco hot dog"
+        '400':
+          description: Bad request - missing or invalid query parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                missingQuery:
+                  summary: Missing required parameter
+                  value:
+                    error:
+                      type: "invalid_request_error"
+                      code: "parameter_missing"
+                      message: "Missing required parameter: 'q'"
+                      param: "q"
+                      doc_url: "https://docs.example.com/api/errors#parameter_missing"
+                invalidLimit:
+                  summary: Invalid parameter value
+                  value:
+                    error:
+                      type: "invalid_request_error"
+                      code: "parameter_invalid"
+                      message: "Invalid value for 'limit': must be between 1 and 100"
+                      param: "limit"
+                      doc_url: "https://docs.example.com/api/errors#parameter_invalid"
+        '401':
+          description: Unauthorized - invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  type: "authentication_error"
+                  code: "invalid_api_key"
+                  message: "Invalid API key provided. Check your API key and try again."
+                  doc_url: "https://docs.example.com/api/authentication"
+        '422':
+          description: Unprocessable Entity - validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              example:
+                error:
+                  type: "validation_error"
+                  code: "validation_failed"
+                  message: "Validation failed for one or more parameters"
+                  errors:
+                    - field: "q"
+                      code: "too_short"
+                      message: "Query must be at least 2 characters"
+                    - field: "limit"
+                      code: "out_of_range"
+                      message: "Limit must be between 1 and 100"
+                  doc_url: "https://docs.example.com/api/errors#validation_failed"
+        '429':
+          description: Too Many Requests - rate limit exceeded
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+                example: 0
+            X-RateLimit-Reset:
+              schema:
+                type: integer
+            Retry-After:
+              description: Number of seconds to wait before retrying
+              schema:
+                type: integer
+                example: 60
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  type: "rate_limit_error"
+                  code: "rate_limit_exceeded"
+                  message: "You have exceeded your rate limit. Please retry after 60 seconds."
+                  doc_url: "https://docs.example.com/api/rate-limits"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  type: "api_error"
+                  code: "internal_error"
+                  message: "An unexpected error occurred. Please try again later."
+                  doc_url: "https://docs.example.com/api/errors#internal_error"
+        '503':
+          description: Service Unavailable - temporary maintenance or overload
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  type: "api_error"
+                  code: "service_unavailable"
+                  message: "Service temporarily unavailable. Please try again later."
+                  doc_url: "https://docs.example.com/api/status"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Bearer token authentication. Include the token in the Authorization header.
+
+  schemas:
+    AutocompleteResponse:
+      type: object
+      required:
+        - qs
+      properties:
+        qs:
+          type: array
+          description: Array of query suggestions
+          items:
+            $ref: '#/components/schemas/Suggestion'
+        warnings:
+          type: array
+          description: Optional warnings about the request or response (e.g., deprecated parameters, partial results)
+          items:
+            $ref: '#/components/schemas/Warning'
+        metadata:
+          type: object
+          description: Optional metadata about the response
+          properties:
+            latency_ms:
+              type: integer
+              description: Server-side processing time in milliseconds
+              example: 42
+            source:
+              type: string
+              description: Data source used for suggestions
+              example: "cache"
+
+    Suggestion:
+      type: object
+      required:
+        - s
+      properties:
+        s:
+          type: string
+          description: The query suggestion text
+          example: "costume"
+        cats:
+          type: array
+          description: Optional category filters (0-2 categories). Typically only present on the first suggestion.
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/Category'
+
+    Category:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          oneOf:
+            - type: integer
+            - type: string
+          description: Unique identifier for the category
+          example: 1145
+        name:
+          type: string
+          description: Display name of the category
+          example: "Clothing, Shoes & Accessories"
+
+    Warning:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Machine-readable warning code
+          example: "deprecated_parameter"
+        message:
+          type: string
+          description: Human-readable warning message
+          example: "The 'format' parameter is deprecated and will be removed in v2. Use 'response_format' instead."
+        doc_url:
+          type: string
+          format: uri
+          description: Link to documentation about this warning
+          example: "https://docs.example.com/api/deprecations#format-parameter"
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - type
+            - code
+            - message
+          properties:
+            type:
+              type: string
+              description: High-level error category
+              enum:
+                - invalid_request_error
+                - authentication_error
+                - authorization_error
+                - rate_limit_error
+                - api_error
+                - validation_error
+              example: "invalid_request_error"
+            code:
+              type: string
+              description: Specific machine-readable error code
+              example: "parameter_missing"
+            message:
+              type: string
+              description: Human-readable error message
+              example: "Missing required parameter: 'q'"
+            param:
+              type: string
+              description: The parameter that caused the error (if applicable)
+              example: "q"
+            doc_url:
+              type: string
+              format: uri
+              description: Link to documentation about this error
+              example: "https://docs.example.com/api/errors#parameter_missing"
+            request_id:
+              type: string
+              description: Unique identifier for this request (helpful for support)
+              example: "req_abc123xyz789"
+
+    ValidationError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - type
+            - code
+            - message
+            - errors
+          properties:
+            type:
+              type: string
+              enum:
+                - validation_error
+              example: "validation_error"
+            code:
+              type: string
+              example: "validation_failed"
+            message:
+              type: string
+              description: High-level validation error message
+              example: "Validation failed for one or more parameters"
+            errors:
+              type: array
+              description: Array of field-specific validation errors
+              items:
+                $ref: '#/components/schemas/FieldError'
+            doc_url:
+              type: string
+              format: uri
+              example: "https://docs.example.com/api/errors#validation_failed"
+            request_id:
+              type: string
+              example: "req_abc123xyz789"
+
+    FieldError:
+      type: object
+      required:
+        - field
+        - code
+        - message
+      properties:
+        field:
+          type: string
+          description: The field/parameter name that failed validation
+          example: "q"
+        code:
+          type: string
+          description: Machine-readable error code for this field
+          example: "too_short"
+        message:
+          type: string
+          description: Human-readable error message for this field
+          example: "Query must be at least 2 characters"
+

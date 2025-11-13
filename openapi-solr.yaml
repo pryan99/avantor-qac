@@ -1,0 +1,225 @@
+openapi: 3.0.3
+info:
+  title: Solr Query Autocomplete Request Handler
+  description: |
+    Internal Solr request handler for query autocomplete suggestions.
+    Returns suggestions with optional category filters in a custom format.
+    This handler emulates standard Solr /select behavior with a customized response format.
+  version: 0.1.0
+
+servers:
+  - url: http://localhost:8983
+    description: Local Solr instance
+  - url: http://solr-server:8983
+    description: Solr server
+
+paths:
+  /solr/collection/qac:
+    get:
+      summary: Query Autocomplete Request Handler
+      description: |
+        Custom Solr request handler that returns query suggestions based on user input.
+        Follows standard Solr conventions with a custom response format.
+        The first suggestion may include category filters when relevant.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: The partial query string to autocomplete
+          schema:
+            type: string
+            example: "cost"
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of suggestions to return (similar to Solr's 'rows' parameter)
+          schema:
+            type: integer
+            default: 7
+            example: 10
+      responses:
+        '200':
+          description: Successful response with query suggestions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolrAutocompleteResponse'
+              examples:
+                withCategories:
+                  summary: Response with category filters
+                  value:
+                    responseHeader:
+                      status: 0
+                      QTime: 5
+                    qs:
+                      - s: "costume"
+                        cats:
+                          - id: 1145
+                            name: "Clothing, Shoes & Accessories"
+                          - id: 220
+                            name: "Toys"
+                      - s: "costume for dogs"
+                      - s: "costumes for boys"
+                      - s: "costco hot dog"
+                      - s: "costume adult"
+                      - s: "costumes kids"
+                      - s: "costume toddler"
+                withoutCategories:
+                  summary: Response without categories
+                  value:
+                    responseHeader:
+                      status: 0
+                      QTime: 3
+                    qs:
+                      - s: "costume"
+                      - s: "batman costume"
+                      - s: "costco hot dog"
+        '400':
+          description: Bad request - invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolrError'
+              examples:
+                missingQuery:
+                  summary: Missing required parameter
+                  value:
+                    responseHeader:
+                      status: 400
+                      QTime: 0
+                    error:
+                      msg: "Missing required parameter: q"
+                      code: 400
+                invalidParameter:
+                  summary: Invalid parameter value
+                  value:
+                    responseHeader:
+                      status: 400
+                      QTime: 0
+                    error:
+                      msg: "Invalid parameter value for 'limit'"
+                      code: 400
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolrError'
+              example:
+                responseHeader:
+                  status: 500
+                  QTime: 12
+                error:
+                  msg: "Internal server error"
+                  code: 500
+
+components:
+  schemas:
+    SolrAutocompleteResponse:
+      type: object
+      required:
+        - responseHeader
+        - qs
+      properties:
+        responseHeader:
+          $ref: '#/components/schemas/ResponseHeader'
+        qs:
+          type: array
+          description: Array of query suggestions with optional categories
+          items:
+            $ref: '#/components/schemas/Suggestion'
+
+    ResponseHeader:
+      type: object
+      required:
+        - status
+        - QTime
+      properties:
+        status:
+          type: integer
+          description: Response status (0 for success)
+          example: 0
+        QTime:
+          type: integer
+          description: Query execution time in milliseconds
+          example: 5
+        params:
+          type: object
+          description: Echo of the request parameters
+          additionalProperties:
+            type: string
+          example:
+            q: "cost"
+            limit: "7"
+
+    Suggestion:
+      type: object
+      required:
+        - s
+      properties:
+        s:
+          type: string
+          description: The query suggestion text
+          example: "costume"
+        cats:
+          type: array
+          description: Optional category filters (0-2 categories). Typically only present on the first suggestion.
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/Category'
+
+    Category:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          oneOf:
+            - type: integer
+            - type: string
+          description: Unique identifier for the category
+          example: 1145
+        name:
+          type: string
+          description: Display name of the category
+          example: "Clothing, Shoes & Accessories"
+
+    SolrError:
+      type: object
+      required:
+        - responseHeader
+        - error
+      properties:
+        responseHeader:
+          type: object
+          required:
+            - status
+            - QTime
+          properties:
+            status:
+              type: integer
+              description: HTTP status code
+              example: 400
+            QTime:
+              type: integer
+              description: Query execution time in milliseconds
+              example: 0
+        error:
+          type: object
+          required:
+            - msg
+            - code
+          properties:
+            msg:
+              type: string
+              description: Error message
+              example: "Missing required parameter: q"
+            code:
+              type: integer
+              description: HTTP status code
+              example: 400
+            trace:
+              type: string
+              description: Stack trace (only in development/debug mode)
+
