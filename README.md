@@ -1,6 +1,12 @@
 # qac-prototype-1
 
+Query Autocomplete (QAC) prototype for Avantor search optimization.
 
+## Project Components
+
+- **`ac_solr/`** - Apache Solr backend configuration and setup (see [ac_solr/README_SOLR.md](ac_solr/README_SOLR.md))
+- **`ac_frontend/`** - Frontend autocomplete demo application (see [ac_frontend/README_FE.md](ac_frontend/README_FE.md))
+- **`ac_frontend_spec/`** - Technical specification documents
 
 ## Getting started
 
