@@ -1,2 +1,7 @@
 syringe
 gloves
+pipette
+autoclave
+water bath
+vortex
+ph meter

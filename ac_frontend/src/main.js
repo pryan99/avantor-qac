@@ -7,8 +7,10 @@ const CONFIG = {
   MIN_CHARS: 2,              // Minimum characters before search triggers
   DEBOUNCE_MS: 50,           // Milliseconds to wait after typing stops
   MAX_RESULTS: 10,           // Maximum suggestions to display
+  MIN_COUNT: 100,            // Minimum count threshold for suggestions
   SOLR_ENDPOINT: '/solr/queries/select',
-  SOLR_FIELD: 'query_ac',    // Field to query in Solr
+  SOLR_FIELD: 'query_ac',         // Field for word-based autocomplete
+  SOLR_EXACT_FIELD: 'query_ac_exact',  // Field for exact match (with hyphens, etc)
   RESPONSE_FIELD: 'query',   // Field containing suggestion text in response
   AVANTOR_SERP: 'https://www.avantorsciences.com/us/en/search/',
   WINDOW_NAME: 'avantorSERP',
@@ -120,9 +122,11 @@ function highlightSuggestion(suggestion, userInput) {
 async function fetchSuggestions(query) {
   try {
     const params = new URLSearchParams({
-      q: `${CONFIG.SOLR_FIELD}:${query}`,
+      q: `${CONFIG.SOLR_EXACT_FIELD}:${query} OR ${CONFIG.SOLR_FIELD}:${query}`,
+      fq: `count:[${CONFIG.MIN_COUNT} TO *]`,
       rows: CONFIG.MAX_RESULTS,
-      sort: 'count desc',
+      sort: 'query($exact) desc, count desc',
+      exact: `${CONFIG.SOLR_EXACT_FIELD}:${query}`,
       wt: 'json'
     });
 

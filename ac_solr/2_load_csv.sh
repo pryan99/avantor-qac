@@ -4,6 +4,7 @@
 export SOLR_ROOT="/Users/philryan/dev/glassleopard/avantor2/qac-prototype-1/ac_solr"
 export CSV_FILE="$SOLR_ROOT/queries.csv"
 export COLLECTION_NAME="queries"
+export EXPECTED_ROWS=670000
 
 echo "=== CSV Loading Script ==="
 
@@ -94,10 +95,13 @@ echo ""
 echo "Checking for entries with quotes:"
 curl -s "http://localhost:8984/solr/$COLLECTION_NAME/select?q=query:*8%5C%22*&rows=2&wt=json&indent=true" | jq '.response.docs'
 
-# If count is still low
-if [ "$COUNT" -lt "700000" ]; then
+# Calculate threshold (90% of expected)
+THRESHOLD=$((EXPECTED_ROWS * 90 / 100))
+
+# If count is significantly lower than expected
+if [ "$COUNT" -lt "$THRESHOLD" ]; then
     echo ""
-    echo "⚠️ Warning: Only loaded $COUNT docs out of ~750k expected"
+    echo "⚠️ Warning: Only loaded $COUNT docs out of ~$EXPECTED_ROWS expected"
     echo "This might be due to special characters in the CSV."
     echo ""
     echo "Try alternative: Load without id column first, then update:"

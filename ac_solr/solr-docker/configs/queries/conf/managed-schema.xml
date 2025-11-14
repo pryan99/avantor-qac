@@ -127,30 +127,26 @@
     <!-- Avantor AC Customizations - PAR -->
     <field name="count" type="plong" docValues="true" indexed="true" stored="true" useDocValuesAsStored="true" multiValued="false"/>
     <field name="query" type="text_general" indexed="true" stored="true"/>
+    
 
 
     <!-- ====================== Fields ====================== -->
     <dynamicField name="*_shingle" type="shingle" indexed="true" stored="true"/>
     <dynamicField name="*_ac" type="ac" indexed="true" stored="true"/>
+    <dynamicField name="*_ac_exact" type="ac_exact" indexed="true" stored="true"/>
+    <dynamicField name="*_ac_shingle" type="ac_shingle" indexed="true" stored="true"/>
 
     <!-- ====================== Copy Fields ====================== -->
     <!-- Copy query into matching fields -->
     <copyField source="query" dest="query_s"/>
     <copyField source="query" dest="query_ac"/>
+    <copyField source="query" dest="query_ac_exact"/>
+    <copyField source="query" dest="query_ac_shingle"/>
     <copyField source="query" dest="query_shingle"/>
+    <copyField source="query" dest="query_s_lower"/>
 
     <fieldType name="shingle" class="solr.TextField" positionIncrementGap="100">
-        <analyzer type="index">
-            <tokenizer class="solr.StandardTokenizerFactory"/>
-            <filter ignoreCase="true" name="stop" words="lang/stopwords_en.txt"/>
-            <filter class="solr.LowerCaseFilterFactory"/>
-            <filter class="solr.ShingleFilterFactory"
-                    minShingleSize="2"
-                    maxShingleSize="10"
-                    outputUnigrams="false"
-                    outputUnigramsIfNoShingles="false"/>
-        </analyzer>
-        <analyzer type="query">
+        <analyzer>
             <tokenizer class="solr.StandardTokenizerFactory"/>
             <filter ignoreCase="true" name="stop" words="lang/stopwords_en.txt"/>
             <filter class="solr.LowerCaseFilterFactory"/>
@@ -161,7 +157,7 @@
                     outputUnigramsIfNoShingles="false"/>
         </analyzer>
     </fieldType>
-
+    
     <fieldType name="ac" class="solr.TextField" positionIncrementGap="100">
         <analyzer type="index">
             <tokenizer class="solr.StandardTokenizerFactory"/>
@@ -172,6 +168,44 @@
         <analyzer type="query">
             <tokenizer class="solr.StandardTokenizerFactory"/>
             <filter class="solr.LowerCaseFilterFactory"/>
+        </analyzer>
+    </fieldType>
+    
+    <fieldType name="ac_exact" class="solr.TextField" positionIncrementGap="100">
+      <analyzer type="index">
+        <tokenizer name="keyword"/>
+        <filter name="lowercase" />
+        <!-- Adjust minGramSize/maxGramSize as required for your "search-as-you-type" logic -->
+        <filter class="solr.EdgeNGramFilterFactory" minGramSize="2" maxGramSize="15"/>
+      </analyzer>
+      <analyzer type="query">
+        <tokenizer name="keyword"/>
+        <filter name="lowercase" />
+      </analyzer>
+    </fieldType>
+    
+    <fieldType name="ac_shingle" class="solr.TextField" positionIncrementGap="100">
+        <analyzer type="index">
+            <tokenizer class="solr.StandardTokenizerFactory"/>
+            <filter ignoreCase="true" name="stop" words="lang/stopwords_en.txt"/>
+            <filter class="solr.LowerCaseFilterFactory"/>
+            <filter class="solr.ShingleFilterFactory"
+                    minShingleSize="2"
+                    maxShingleSize="10"
+                    outputUnigrams="false"
+                    outputUnigramsIfNoShingles="false"/>
+            <!-- Adjust minGramSize/maxGramSize as required for your "search-as-you-type" logic -->
+            <filter class="solr.EdgeNGramFilterFactory" minGramSize="2" maxGramSize="15"/>
+        </analyzer>
+        <analyzer type="query">
+            <tokenizer class="solr.StandardTokenizerFactory"/>
+            <filter ignoreCase="true" name="stop" words="lang/stopwords_en.txt"/>
+            <filter class="solr.LowerCaseFilterFactory"/>
+            <filter class="solr.ShingleFilterFactory"
+                    minShingleSize="2"
+                    maxShingleSize="10"
+                    outputUnigrams="false"
+                    outputUnigramsIfNoShingles="false"/>
         </analyzer>
     </fieldType>
 
