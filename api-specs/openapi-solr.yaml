@@ -14,13 +14,13 @@ servers:
     description: Solr server
 
 paths:
-  /solr/collection/qac:
+  /solr/collection/autocomplete:
     get:
       summary: Query Autocomplete Request Handler
       description: |
-        Custom Solr request handler that returns query suggestions based on user input.
-        Follows standard Solr conventions with a custom response format.
-        The first suggestion may include category filters when relevant.
+        Solr request handler that returns query suggestions based on user input.
+        Follows most Solr conventions with a custom response format.
+        The suggestions may include category filters when relevant.
       parameters:
         - name: q
           in: query
@@ -51,29 +51,39 @@ paths:
                     responseHeader:
                       status: 0
                       QTime: 5
-                    qs:
-                      - s: "costume"
-                        cats:
-                          - id: 1145
-                            name: "Clothing, Shoes & Accessories"
-                          - id: 220
-                            name: "Toys"
-                      - s: "costume for dogs"
-                      - s: "costumes for boys"
-                      - s: "costco hot dog"
-                      - s: "costume adult"
-                      - s: "costumes kids"
-                      - s: "costume toddler"
+                    response:
+                      numFound: 7
+                      start: 0
+                      numFoundExact: true
+                      docs:
+                        - s: "costume"
+                          cats:
+                            - id: 1145
+                              name: "Clothing, Shoes & Accessories"
+                            - id: 220
+                              name: "Toys"
+                        - s: "costume for dogs"
+                        - s: "costumes for boys"
+                        - s: "costco hot dog"
+                        - s: "costume adult"
+                        - s: "costumes kids"
+                        - s: "costume toddler"
                 withoutCategories:
                   summary: Response without categories
                   value:
                     responseHeader:
                       status: 0
                       QTime: 3
-                    qs:
-                      - s: "costume"
-                      - s: "batman costume"
-                      - s: "costco hot dog"
+                    response:
+                      numFound: 5
+                      start: 0
+                      numFoundExact: true
+                      docs:
+                        - s: "costume"
+                        - s: "costume adult"
+                        - s: "costumes kids"
+                        - s: "costume toddler"
+                        - s: "costume for dogs"
         '400':
           description: Bad request - invalid parameters
           content:
@@ -118,16 +128,12 @@ components:
     SolrAutocompleteResponse:
       type: object
       required:
-        - responseHeader
-        - qs
+        - response
       properties:
         responseHeader:
           $ref: '#/components/schemas/ResponseHeader'
-        qs:
-          type: array
-          description: Array of query suggestions with optional categories
-          items:
-            $ref: '#/components/schemas/Suggestion'
+        response:
+          $ref: '#/components/schemas/SolrResponse'
 
     ResponseHeader:
       type: object
@@ -152,6 +158,32 @@ components:
             q: "cost"
             limit: "7"
 
+    SolrResponse:
+      type: object
+      required:
+        - numFound
+        - start
+        - numFoundExact
+        - docs
+      properties:
+        numFound:
+          type: integer
+          description: Total number of documents found
+          example: 7
+        start:
+          type: integer
+          description: Starting offset for pagination
+          example: 0
+        numFoundExact:
+          type: boolean
+          description: Whether the numFound count is exact
+          example: true
+        docs:
+          type: array
+          description: Array of query suggestion documents
+          items:
+            $ref: '#/components/schemas/Suggestion'
+
     Suggestion:
       type: object
       required:
@@ -163,7 +195,7 @@ components:
           example: "costume"
         cats:
           type: array
-          description: Optional category filters (0-2 categories). Typically only present on the first suggestion.
+          description: Optional category filters (0-2 categories). Typically only present on the first suggestion. For the response from Solr, you might get them for some or all of the suggestions.
           maxItems: 2
           items:
             $ref: '#/components/schemas/Category'
