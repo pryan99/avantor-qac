@@ -1,0 +1,17 @@
+{
+  "qs": [
+    {
+      "s": "costume",
+      "cats": [
+        {"id": 1145, "name": "Clothing, Shoes & Accessories"},
+        {"id": 220, "name": "Toys"}
+      ]
+    },
+    {"s": "costume for dogs"},
+    {"s": "costumes for boys"},
+    {"s": "costco hot dog"},
+    {"s": "costume adult"},
+    {"s": "costumes kids"},
+    {"s": "costume toddler"}
+  ]
+}
