@@ -122,11 +122,11 @@ function highlightSuggestion(suggestion, userInput) {
 async function fetchSuggestions(query) {
   try {
     const params = new URLSearchParams({
-      q: `${CONFIG.SOLR_EXACT_FIELD}:${query} OR ${CONFIG.SOLR_FIELD}:${query}`,
+      q: `${CONFIG.SOLR_EXACT_FIELD}:"${query}" OR ${CONFIG.SOLR_FIELD}:"${query}"`,
       fq: `count:[${CONFIG.MIN_COUNT} TO *]`,
       rows: CONFIG.MAX_RESULTS,
       sort: 'query($exact) desc, count desc',
-      exact: `${CONFIG.SOLR_EXACT_FIELD}:${query}`,
+      exact: `${CONFIG.SOLR_EXACT_FIELD}:"${query}"`,
       wt: 'json'
     });
 
