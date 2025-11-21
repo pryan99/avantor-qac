@@ -127,7 +127,7 @@
     <!-- Avantor AC Customizations - PAR -->
     <field name="count" type="plong" docValues="true" indexed="true" stored="true" useDocValuesAsStored="true" multiValued="false"/>
     <field name="query" type="text_general" indexed="true" stored="true"/>
-    
+
 
 
     <!-- ====================== Fields ====================== -->
@@ -139,6 +139,7 @@
     <!-- ====================== Copy Fields ====================== -->
     <!-- Copy query into matching fields -->
     <copyField source="query" dest="query_s"/>
+    <copyField source="query" dest="query_t"/> <!-- for single-value display -->
     <copyField source="query" dest="query_ac"/>
     <copyField source="query" dest="query_ac_exact"/>
     <copyField source="query" dest="query_ac_shingle"/>
